@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Analyzing Resume - ResumeAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .loading-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 400px;
+    }
+    .spinner-lg {
+        width: 80px;
+        height: 80px;
+    }
+    .loading-text {
+        margin-top: 30px;
+        font-size: 1.25rem;
+        color: #6c757d;
+    }
+    .error-container {
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+        display: none;
+    }
+    .error-title {
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+    .retry-button {
+        margin-top: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="loading-container">
+            <div class="spinner-border spinner-lg text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <div class="loading-text">Analyzing your resume with AI...</div>
+            
+            <div class="error-container" id="error-container">
+                <div class="error-title">Analysis Failed</div>
+                <p id="error-message"></p>
+                <a href="/" class="btn btn-primary btn-sm retry-button">Try Again</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const resumeId = '{{ resume_id }}';
+    let pollCount = 0;
+    const maxPolls = 600; // 20 minutes (600 * 2 seconds)
+
+    function pollAnalysisStatus() {
+        fetch(`/api/resumes/${resumeId}/result/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'processing') {
+                    pollCount++;
+                    if (pollCount >= maxPolls) {
+                        showError('Analysis is taking too long. Please try again later.');
+                        return;
+                    }
+                    // Continue polling
+                    setTimeout(pollAnalysisStatus, 2000);
+                } else if (data.status === 'completed') {
+                    // Redirect to results page
+                    window.location.href = `/results/${resumeId}/`;
+                } else if (data.status === 'failed') {
+                    showError(data.message || 'Analysis failed. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error polling status:', error);
+                pollCount++;
+                if (pollCount < maxPolls) {
+                    setTimeout(pollAnalysisStatus, 2000);
+                } else {
+                    showError('Unable to check analysis status. Please try again later.');
+                }
+            });
+    }
+
+    function showError(message) {
+        document.getElementById('error-message').textContent = message;
+        document.getElementById('error-container').style.display = 'block';
+    }
+
+    // Start polling
+    pollAnalysisStatus();
+</script>
+{% endblock %}
