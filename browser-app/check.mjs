@@ -2,10 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { analyze, extract } from './dist/analysis.js';
-import { answer, enabled } from './dist/coach.js';
+import { answer, enabled, polishBullet } from './dist/coach.js';
 import fixture from './dist/data.js';
 
 const r = {...fixture, ...analyze(fixture.text,fixture.job), messages:[]};
+test('Copied bullets and altered numbers get an impact-first alternative',()=>{
+  const line='Built a Django dashboard for 500 users and reduced report generation time by 30%.';
+  for(const draft of [line,line.replace('500','900')]){
+    assert.equal(polishBullet(line,draft),'Reduced report generation time by 30% and built a Django dashboard for 500 users.');
+  }
+});
 test('Missing skills are read from the report', async () => {
   assert.equal(await answer(r,'Which two missing skills should I practice for this role? Reply with just the two names.'),'docker, redis');
 });
