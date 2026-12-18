@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block content %}
+<form hidden>{% csrf_token %}</form>
+{% if current %}{% include 'results.html' %}{% else %}
+<section id="start">
+<div class="hero"><div class="eyebrow">✦ &nbsp; RESUME ANALYZER</div>
+<h1>Make every application <em>count.</em></h1>
+<p>Check your resume, find missing skills and get tailored advice from your AI coach.</p></div>
+<div class="grid">
+<form class="panel" id="upload">
+<h2>Upload your resume</h2>
+<label id="drop"><input id="pdf" type="file" name="pdf_file" accept=".pdf" required>
+<svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>
+<strong id="filename">Drop your resume here or <span>browse files</span></strong><small>PDF · Up to 10 MB · 20 pages max</small></label>
+<label for="job">Job description <small>Optional</small></label>
+<textarea id="job" name="job_description" maxlength="12000" rows="4" placeholder="Paste a job description to check your match…"></textarea>
+<p role="alert" id="error"></p><button class="primary" id="run">Analyze resume &nbsp; →</button>
+</form>
+<aside><form action="/sample/" method="post" class="panel preview">{% csrf_token %}
+<div class="between"><b>Report preview</b><small class="tag">Sample</small></div>
+<div class="summary"><div class="ring" style="--n:83"><b>83</b></div><div><strong>ATS estimate</strong><small>4 of 6 job keywords found</small></div></div>
+
+<div class="metric">Structure <b>100%</b></div><progress value="100" max="100"></progress>
+<div class="metric">Job keywords <b>67%</b></div><progress value="67" max="100"></progress>
+<div class="metric">Readability <b>50%</b></div><progress value="50" max="100"></progress>
+<button class="sample">Explore sample report &nbsp; ↗</button></form>
+<div class="note"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6"/></svg><div><b>Private by default</b><small>Scoring and Qwen coaching run on this server. No external AI calls.</small></div></div></aside>
+</div></section>
+<section hidden id="library"><h1>Resume history</h1><p>{% if user.is_authenticated %}{{ user.username }}’s reports{% else %}Sign in to keep guest reports across sessions.{% endif %}</p>
+<div class="panel">{% for i in items %}<div class="rowline"><a href="/results/{{ i.pk }}/">{{ i.original_filename }}</a><small>{{ i.created_at|date:"M j, Y" }}</small><b>{{ i.analysis_result.ats_score|default_if_none:"" }} {{ i.get_status_display }}</b>
+{% if i.status == 'completed' %}<label><input type="checkbox" class="compare" data-name="{{ i.original_filename }}" data-score="{{ i.analysis_result.ats_score }}"> Compare</label>{% endif %}
+<button class="outline" onclick="removeItem('{{ i.pk }}')">Delete</button></div>{% empty %}No reports yet. <a href="/">Analyze a resume</a>{% endfor %}<p id="diff"></p></div></section>
+<section hidden id="layouts"><h1>Resume templates</h1><p>Choose a layout, edit the example text and print to PDF.</p>
+<button class="outline" onclick="paper.className='classic'">Classic</button> <button class="outline" onclick="paper.className='modern'">Modern</button> <button class="outline" onclick="print()">Print / Save PDF</button>
+<article id="paper" class="classic" contenteditable="true"><h1>Your Name</h1><p>City · Email · Phone · Portfolio</p><h2>Summary</h2><p>Target role and relevant experience</p><h2>Experience</h2><b>Role · Company · Dates</b><p>Describe an action, the tools you used and the result.</p><h2>Projects</h2><p>Project name · Link · Contribution</p><h2>Skills</h2><p>Tools and skills</p><h2>Education</h2><p>Degree · Institution · Year</p></article></section>
+{% endif %}
+<script>{% include "workspace.js" %}</script>{% endblock %}

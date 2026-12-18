@@ -19,8 +19,8 @@ def extract_text_from_pdf(file_obj):
         text_content = []
         
         with pdfplumber.open(file_obj) as pdf:
-            if len(pdf.pages) == 0:
-                raise ValueError("PDF contains no pages")
+            if not 1 <= len(pdf.pages) <= 20:
+                raise ValueError("Expected 1–20 pages")
                 
             for page in pdf.pages:
                 page_text = page.extract_text()
@@ -39,7 +39,7 @@ def extract_text_from_pdf(file_obj):
         
         return full_text
         
-    except pdfplumber.PDFException as e:
+    except ValueError as e:
         raise ValueError(f"Failed to read PDF file: {str(e)}")
     except Exception as e:
         raise ValueError(f"Error extracting text from PDF: {str(e)}")

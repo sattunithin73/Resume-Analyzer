@@ -1,6 +1,6 @@
 import uuid
 from django.db import models
-from django.contrib.postgres.fields import ArrayField
+
 
 
 class Resume(models.Model):
@@ -12,6 +12,9 @@ class Resume(models.Model):
     ]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey('auth.User', null=True, on_delete=models.CASCADE)
+    guest = models.CharField(max_length=64, blank=True, db_index=True)
+    messages = models.JSONField(default=list)
     pdf_file = models.FileField(upload_to='resumes/')
     original_filename = models.CharField(max_length=255)
     extracted_text = models.TextField(blank=True)

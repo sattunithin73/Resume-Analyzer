@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block content %}
+<section class="panel account"><h2>{% if signup %}Create account{% else %}Welcome back{% endif %}</h2>
+<p>Guest reports from this session will move to your account.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary">{% if signup %}Create account{% else %}Sign in{% endif %}</button></form>
+<a href="{% if signup %}/login/{% else %}/signup/{% endif %}">{% if signup %}Already registered? Sign in{% else %}Create a free account{% endif %}</a></section>{% endblock %}

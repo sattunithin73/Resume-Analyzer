@@ -1,0 +1,33 @@
+{% if current.status == 'completed' %}{% with r=current.analysis_result %}
+<div class="between intro"><div><a href="/">← New analysis</a><h2>{{ current.original_filename }}</h2></div><button class="outline" onclick="print()">Print / Save PDF</button></div>
+<div class="grid report"><section class="panel">
+<div class="summary"><div class="ring" style="--n:{{ r.ats_score }}"><b>{{ r.ats_score }}</b></div><div><h2>ATS estimate</h2><small>{{ r.summary }}</small></div></div>
+{% for label,value in r.section_scores.items %}<div class="metric">{{ label }}<b>{{ value }}%</b></div><progress max="100" value="{{ value }}"></progress>{% endfor %}
+<small>Equal-weight average of section checks. Job matching uses exact terms from a limited vocabulary. This estimate does not predict employer decisions.</small>
+<h3>Missing keywords</h3>{% for word in r.missing_keywords %}<span class="tag">{{ word }}</span> {% empty %}None flagged{% endfor %}
+<h3>Next steps</h3><ul>{% for hint in r.suggestions %}<li>{{ hint }}</li>{% empty %}All checks passed. Review your details for accuracy.{% endfor %}</ul>
+<h3>Strengths</h3>{% for s in r.strengths %}<p>✓ {{ s }}</p>{% empty %}Improve a section to pass all its checks.{% endfor %}
+<details><summary>Review extracted text and target job</summary><pre>{{ current.extracted_text }}
+
+{{ current.job_description|default:"No target job" }}</pre></details></section>
+<aside class="panel coach"><h2>✦ &nbsp; AI career coach</h2><p>Qwen2.5 · Local AI. Check drafts for accuracy.</p>
+<div id="thread" aria-live="polite">{% for m in current.messages %}<div class="{{ m.role }}">{{ m.content }}</div>{% empty %}<div class="assistant">What would you like to work on first?</div>{% endfor %}</div>
+<div id="tools"><button>Explain my score</button><button>Rewrite my strongest bullet</button><button>Start a mock interview</button><button>Draft a cover letter</button><button>Build a 4-week learning plan</button></div>
+<form id="ask" data-id="{{ current.pk }}"><textarea required maxlength="2000" rows="3" placeholder="Ask your coach…" aria-label="Message"></textarea>
+<label><input type="checkbox" required> Use my resume, target job and recent messages with the local coach.</label>
+{% if not configured %}<p>Run setup-coach.ps1 and start run-local.ps1 to enable local coaching.</p>{% endif %}
+<p id="error" role="alert"></p><button class="primary">Send message ↑</button></form>
+<details id="guide"><summary>Local practice guide · No API needed</summary>
+<h3>Review your {{ r.ats_score }}/100 estimate</h3>
+<p>{{ r.summary }} {{ r.suggestions|first }}</p>
+<h3>Rewrite a bullet</h3><p>Try “I [action] using [tool], which led to [verified result].” Remove “I” for the resume.</p>
+<h3>Interview practice</h3><p>Which project best shows your ability to solve a problem? Describe your role, one trade-off and the outcome in 90 seconds.</p>
+<h3>Cover letter outline</h3><p>Name the role, connect one requirement to a real achievement, then explain why this team interests you.</p>
+<h3>Four-week practice plan</h3>
+<ol><li>Study {{ r.missing_keywords|first|default:"one priority skill from the job" }}.</li>
+<li>Apply it in a small project.</li><li>Test the project and record a measurable result.</li>
+<li>Write a factual bullet and rehearse your explanation.</li></ol></details></aside></div>
+{% endwith %}{% elif current.status == 'failed' %}<h2>Analysis failed</h2><p>Try a text-based, unlocked PDF with 1–20 pages. If this continues, check the analysis worker.</p><a href="/">Try again</a>
+{% else %}<h2>Analyzing your resume…</h2><p id="waiting">Checking for results.</p><script>
+let attempts=0;const timer=setInterval(async()=>{if(++attempts>45){clearInterval(timer);document.querySelector('#waiting').textContent='Still waiting. Check History later or verify the worker.';return}
+const response=await fetch('/api/resumes/{{ current.pk }}/result/');if(response.ok && ['completed','failed'].includes((await response.json()).status))location.reload()},2000)</script>{% endif %}

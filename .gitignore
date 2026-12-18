@@ -26,3 +26,11 @@ dump.rdb
 .pytest_cache/
 .mypy_cache/
 node_modules/
+workspace.sqlite3*
+preview-local/
+*.local-key
+.env.*
+!.env.example
+*.gguf
+*.sqlite3*
+*.part

@@ -44,7 +44,7 @@ class ResumeUploadSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         pdf_file = validated_data.pop('pdf_file')
-        job_description = validated_data.get('job_description', '')
+        job_description = validated_data.pop('job_description', '')
         
         resume = Resume.objects.create(
             pdf_file=pdf_file,

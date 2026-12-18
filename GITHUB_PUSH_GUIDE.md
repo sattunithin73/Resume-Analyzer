@@ -34,7 +34,7 @@ git config --global user.email "john@example.com"
 ### ✅ STEP 3: Navigate to Project
 
 ```bash
-cd "C:\Users\saich\OneDrive\Desktop\Projects GITHUB\Resume Analyzer"
+cd "path\to\Resume-Analyzer"
 ```
 
 ---
@@ -141,7 +141,7 @@ Run these commands in order:
 
 ```bash
 # Navigate to project
-cd "C:\Users\saich\OneDrive\Desktop\Projects GITHUB\Resume Analyzer"
+cd "path\to\Resume-Analyzer"
 
 # Check git status
 git status

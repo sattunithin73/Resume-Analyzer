@@ -1,303 +1,38 @@
-# 🚀 Resume Analyzer AI
+# ResumeAI
 
-An AI-powered Resume Analyzer built using Django, Django REST Framework, OpenAI GPT-4o, PostgreSQL, Celery, and Redis. The application allows users to upload PDF resumes, extract resume content, analyze ATS compatibility using AI, and receive detailed feedback with actionable suggestions.
+A Django workspace for PDF review, job matching and private local coaching using Qwen2.5-1.5B-Instruct (Q4_K_M) and llama.cpp. Tested on Windows with Python 3.13.5.
 
----
+## Run locally
 
-## ✨ Features
+From PowerShell in this folder, use the existing virtual environment and run the last command. For a fresh checkout run all four.
 
-- Upload PDF resumes
-- Extract text using pdfplumber
-- AI-powered ATS analysis using GPT-4o
-- ATS Score generation (0-100)
-- Resume strengths and weaknesses analysis
-- Missing keyword detection
-- Actionable improvement suggestions
-- Section-wise scoring
-- Job Description matching support
-- Asynchronous processing with Celery & Redis
-- PostgreSQL database integration
-- REST API support
-- Responsive Bootstrap 5 UI
+    py -3.13 -m venv venv
+    .\venv\Scripts\python.exe -m pip install -r requirements.txt
+    .\setup-coach.ps1
+    .\run-local.ps1
 
----
+Open http://127.0.0.1:8030/ and choose Explore sample report or upload a searchable PDF (10 MB, 20 pages maximum). Setup downloads the Windows x64 CPU runtime and about 1.12 GB of model weights once, checks their SHA-256 hashes and stores them under venv/coach. No API account is needed. Leave the launcher running while using the app. To run without coaching, use python manage.py runserver 127.0.0.1:8030 --settings=core.local from the activated environment.
 
-## 🛠️ Tech Stack
+Local mode uses workspace.sqlite3 and media/local with synchronous processing. It does not import existing PostgreSQL data. Restart after changes. Run tests with
 
-### Backend
-- Django 5.0
-- Django REST Framework 3.15
+    .\venv\Scripts\python.exe manage.py test --settings=core.local
 
-### AI Integration
-- OpenAI GPT-4o
-- OpenAI SDK
+## Using the workspace
 
-### Database
-- PostgreSQL
-- psycopg2-binary
+- Scores average contact, structure, impact and readability checks with optional exact keyword coverage. These English-language heuristics can miss synonyms and context.
+- Local inference uses a private loopback API on 127.0.0.1:8031. The generated token stays under venv/coach. Nothing in the coaching flow uses a paid key. The model sees an excerpt of the resume, job description, scores, and recent conversation. Check claims and numbers in drafts. The small model can miss details. CPU and RAM affect response time.
+- Test the running model using `.\venv\Scripts\python.exe -m resumes.live_check` in a second terminal. This uses a synthetic sample with a separate in-memory database.
+- Model and runtime sources are [Qwen](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) and [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13435).
+- History compares overall scores. Sign in from the same session to transfer guest reports to an account. Delete unwanted reports before leaving a guest session. Expired sessions can leave inaccessible stored files and records.
+- Edit Classic or Modern templates directly and print to PDF before leaving. Template edits are temporary.
+- API writes use a CSRF token from the page and the same cookie session. Upload multipart pdf_file and optional job_description to /api/resumes/upload/. Use the returned id at /api/resumes/<id>/result/ and /api/resumes/<id>/chat/.
 
-### Background Tasks
-- Celery 5.4
-- Redis
+See DEPLOYMENT.md for PostgreSQL and Celery. Older project summaries describe the original version.
 
-### PDF Processing
-- pdfplumber
+## Author
 
-### Frontend
-- Django Templates
-- Bootstrap 5
+Nithin S · Python Full Stack Developer · [GitHub](https://github.com/sattunithin73) · [LinkedIn](https://linkedin.com/in/sattu-nithin-63b00a286)
 
-### Authentication
-- JWT Authentication
-- djangorestframework-simplejwt
+## License
 
----
-
-## 📁 Project Structure
-
-```text
-resume_analyzer/
-├── manage.py
-├── .env
-├── requirements.txt
-├── core/
-│   ├── settings.py
-│   ├── urls.py
-│   ├── celery.py
-│   └── wsgi.py
-├── resumes/
-│   ├── models.py
-│   ├── views.py
-│   ├── serializers.py
-│   ├── urls.py
-│   ├── tasks.py
-│   ├── admin.py
-│   └── services/
-│       ├── pdf_extractor.py
-│       └── gpt_service.py
-└── templates/
-    ├── base.html
-    ├── upload.html
-    ├── loading.html
-    └── results.html
-```
-
----
-
-## ⚙️ Installation
-
-### Clone Repository
-
-```bash
-git clone https://github.com/your-username/resume-analyzer.git
-cd resume-analyzer
-```
-
-### Create Virtual Environment
-
-```bash
-python -m venv venv
-```
-
-### Activate Environment
-
-#### Windows
-
-```bash
-venv\Scripts\activate
-```
-
-#### Linux/macOS
-
-```bash
-source venv/bin/activate
-```
-
-### Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## 🔑 Environment Variables
-
-Create a `.env` file in the root directory.
-
-```env
-SECRET_KEY=your-secret-key
-DEBUG=True
-
-DB_NAME=resume_analyzer_db
-DB_USER=postgres
-DB_PASSWORD=your-password
-DB_HOST=localhost
-DB_PORT=5432
-
-OPENAI_API_KEY=your-openai-api-key
-
-REDIS_URL=redis://localhost:6379/0
-```
-
----
-
-## 🗄️ Database Setup
-
-Create PostgreSQL database:
-
-```sql
-CREATE DATABASE resume_analyzer_db;
-```
-
-Run migrations:
-
-```bash
-python manage.py makemigrations
-python manage.py migrate
-```
-
-Create admin user:
-
-```bash
-python manage.py createsuperuser
-```
-
----
-
-## 🚀 Running the Application
-
-### Start Django Server
-
-```bash
-python manage.py runserver
-```
-
-### Start Redis
-
-```bash
-redis-server
-```
-
-### Start Celery Worker
-
-```bash
-celery -A core worker --loglevel=info
-```
-
-Application URL:
-
-```text
-http://127.0.0.1:8000/
-```
-
----
-
-## 🔄 Application Workflow
-
-1. User uploads a PDF resume.
-2. Resume is stored in PostgreSQL.
-3. Celery task starts processing.
-4. pdfplumber extracts resume text.
-5. GPT-4o analyzes the content.
-6. ATS score and feedback are generated.
-7. Results are stored in PostgreSQL.
-8. User views detailed analysis.
-
----
-
-## 📡 API Endpoints
-
-### Upload Resume
-
-```http
-POST /api/resumes/upload/
-```
-
-### Get Resume Analysis
-
-```http
-GET /api/resumes/<uuid>/result/
-```
-
-### List Resumes
-
-```http
-GET /api/resumes/
-```
-
-### Delete Resume
-
-```http
-DELETE /api/resumes/<uuid>/
-```
-
----
-
-## 📊 Analysis Output
-
-The AI generates:
-
-- ATS Score
-- Resume Summary
-- Strengths
-- Weaknesses
-- Missing Keywords
-- Improvement Suggestions
-- Section Scores
-
-### Section Scores
-
-- Experience
-- Skills
-- Education
-- Formatting
-
----
-
-## 🧩 Core Components
-
-### Resume Model
-- PDF File Storage
-- Extracted Text
-- Job Description
-- Processing Status
-- Timestamps
-
-### AnalysisResult Model
-- ATS Score
-- Summary
-- Strengths
-- Weaknesses
-- Missing Keywords
-- Suggestions
-- Section Scores
-
----
-
-## 🔮 Future Enhancements
-
-- User Authentication Dashboard
-- Resume Version History
-- Resume Comparison Tool
-- AI Resume Rewriting
-- PDF Report Export
-- Job Recommendation System
-- Skill Gap Analysis
-
----
-
-## 👨‍💻 Author
-
-**Nithin S**
-
-Python Full Stack Developer
-
-- GitHub: https://github.com/sattunithin
-- LinkedIn: https://linkedin.com/in/sattu-nithin-63b00a286
-
----
-
-## 📜 License
-
-This project is licensed under the MIT License.
+This project is licensed under the MIT License. The model and runtime are downloaded separately under their own licenses.
