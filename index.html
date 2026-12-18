@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ResumeAI · Career workspace</title>
+<link rel="stylesheet" href="./bootstrap.css">
+<style>*{box-sizing:border-box}
+body{--bg:#f6f7fc;--card:#fff;--ink:#191935;--sub:#646881;--line:#e3e4ef;--a:#6142dc;--wash:#f4f2ff;--mint:#138365;margin:0;background:radial-gradient(ellipse at 70% 0%,#9475ff16,transparent 55%),var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",Arial,sans-serif;min-height:100vh}
+body[data-theme=dark]{color-scheme:dark;--bg:#101120;--card:#1d1e31;--ink:#f4f4ff;--sub:#b9bcd3;--line:#383950;--a:#b19cff;--wash:#292642;--mint:#6fdfbd}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+nav,.between,.summary,.rowline,.metric,.brand,.links,.note{display:flex;align-items:center;gap:16px}
+nav{max-width:1170px;padding:0 5%;margin:auto;height:74px}
+.brand{gap:0;color:var(--ink);font-size:23px;letter-spacing:-1px;font-weight:750}
+.brand svg{margin-right:9px}
+a,span,em,.eyebrow,button{color:var(--a);text-decoration:none}
+a,button,label,b,strong{font-weight:600}
+a:hover,button:hover{filter:brightness(.87)}
+.links{gap:32px;margin:auto;height:100%}
+.links a{display:grid;align-items:center;height:100%;font-size:14px;color:var(--sub);border-bottom:3px solid transparent;padding-top:3px}
+.links .active{border-color:var(--a);color:var(--a)}
+button,.outline{cursor:pointer;background:transparent;border:none;padding:0}
+.outline,#tools button{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:8px 17px;color:var(--ink);font-size:14px;background:var(--card)}
+.moon{font:26px Arial;color:var(--ink);transform:rotate(-20deg)}
+main{max-width:1100px;padding:0 32px 60px;margin:42px auto}
+.hero{text-align:center;margin:0 0 32px}
+.eyebrow{font-size:11px;letter-spacing:2px;font-weight:750}
+h1,h2,h3{font-weight:700;letter-spacing:-.035em;line-height:1.18;margin:10px 0}
+h1{font-size:clamp(34px,4vw,51px);letter-spacing:-.05em}
+em{font:italic 1.09em Georgia}
+h2{font-size:21px;margin:0 0 19px}
+h3{font-size:17px;margin-top:24px}
+p,small,.helptext{color:var(--sub)}
+.hero p{font-size:16px}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:24px;align-items:start}
+.grid>*{min-width:0}
+.panel,#paper{background:var(--card);padding:28px 30px;border-radius:20px;box-shadow:0 5px 22px #33286e07;border:1px solid var(--line);overflow-wrap:anywhere}
+#drop{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;border:1.6px dashed #ac9bef;border-radius:14px;background:var(--wash);padding:25px 10px;margin-bottom:21px}
+#drop:hover,#drop:focus-within{border-color:var(--a);box-shadow:0 0 0 3px #8066ff24}
+#drop svg{background:var(--card);padding:11px;border-radius:14px;color:var(--a);margin-bottom:7px;box-shadow:0 3px 8px #7451db17}
+#pdf{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+small{display:block;font-size:13px;font-weight:400}
+label small{display:inline;margin-left:5px}
+textarea,.account input{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--ink);font:inherit;font-size:14px;width:100%;margin:9px 0 16px;outline-color:var(--a)}
+textarea::placeholder{color:var(--sub)}
+.primary{background:linear-gradient(100deg,#7352ef,#5935d5);color:white;width:100%;padding:13px;border-radius:11px;box-shadow:0 4px 9px #5e42c720}
+:disabled{opacity:.65}
+.between,.metric{justify-content:space-between}
+.preview{padding:25px 27px}
+.preview .between{font-size:17px}
+.tag{background:var(--wash);color:var(--a);padding:4px 10px;border-radius:7px;font-size:12px;font-weight:600}
+.summary{margin:21px 0 18px}
+.summary h2{margin:0}
+.ring{display:grid;place-items:center;flex:none;width:86px;height:86px;background:conic-gradient(var(--a) calc(var(--n)*1%),var(--wash) 0);border-radius:50%}
+.ring b{display:grid;place-items:center;background:var(--card);width:72px;height:72px;border-radius:50%;font-size:28px;letter-spacing:-1px}
+.metric{font-size:13px;margin:13px 0 6px}
+progress{display:block;appearance:none;width:100%;height:7px;border:0;border-radius:10px;overflow:hidden;margin-bottom:12px}
+progress::-webkit-progress-bar{background:var(--wash)}
+progress::-webkit-progress-value{background:#8569ed;border-radius:12px}
+progress:first-of-type::-webkit-progress-value{background:#38bb98}
+.sample{margin-top:12px;padding-top:17px;border-top:1px solid var(--line);width:100%;font-size:14px}
+.note{margin:20px 12px;align-items:flex-start;font-size:14px;gap:10px}
+.note svg{color:var(--mint);flex:none}
+.note small{margin-top:3px}
+.intro{margin-bottom:22px;flex-wrap:wrap;overflow-wrap:anywhere}
+.intro h2{margin:10px 0 0}
+.rowline{padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.rowline a{margin-right:auto}
+.account{max-width:460px;margin:auto}
+.account a{display:block;margin-top:16px}
+.account li,.account .helptext,#ask label{font-size:13px}
+.errorlist,#error{color:#d45454}
+.report{grid-template-columns:1fr 1fr}
+.report .summary{margin-top:0}
+#thread,pre{max-height:370px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#thread div{padding:12px 15px;border-radius:14px;margin:10px 0;max-width:95%;font-size:14px;background:var(--wash)}
+#thread .user{background:#6241dc;color:white;margin-left:auto}
+#tools button{font-size:12px;padding:6px 9px;margin:3px 0;color:var(--a)}
+#paper{max-width:780px;margin:20px auto}
+.classic{font-family:Georgia}
+.modern h2{color:var(--a);border-bottom:2px solid}
+@media(max-width:760px){nav{flex-wrap:wrap;height:auto;padding:12px 5% 0;gap:10px}.brand{margin-right:auto}.links{order:4;width:100%;justify-content:center;height:40px}.grid{grid-template-columns:1fr}main{padding:0 15px 35px;margin-top:25px}.panel{padding:21px}.hero{margin-bottom:22px}.hero p{font-size:14px}}
+@media print{header,.intro a,button,.coach,#layouts>h1,#layouts>p,details{display:none!important}.grid{display:block}body[data-theme],body{--ink:black;--sub:#333;--card:white;--a:#5036bc;background:white;color:black}main{padding:0;margin:0}.panel,#paper{border:none;box-shadow:none}.ring{print-color-adjust:exact}}
+[hidden]{display:none!important}
+body{font-size:16px}
+#library .panel{margin-top:18px}
+#engine{background:var(--wash);padding:14px;border-radius:12px}
+#engine small,#ask small,#thread,#tools{margin-top:10px}
+#status{margin:8px 0;font-size:14px;color:var(--a);overflow-wrap:anywhere}
+#storageError{color:#c54a43}
+#thread div{white-space:pre-wrap}
+#ask button{margin-bottom:10px}
+#scores pre{color:inherit}
+#filename,#title,.rowline a{overflow-wrap:anywhere}
+#paper{overflow-wrap:anywhere}
+#tools button{font-size:14px}
+@media(max-width:420px){nav .tag{display:none}}
+@media print{body{background:white!important}#scores{color:black}#scores progress{print-color-adjust:exact}#storageError{display:none}}
+</style></head>
+<body><script>document.body.dataset.theme='light'</script>
+<header><nav><a class="brand" href="#analyze"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#6648ec"/><path d="M10 26V10h10a5 5 0 0 1 0 10h-5l10 7M10 19h5" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round"/><path fill="#c9ffaf" d="M26 3l1.4 4.6L32 9l-4.6 1.4L26 15l-1.4-4.6L20 9l4.6-1.4z"/></svg>Resume<span>AI</span></a>
+<div class="links"><a href="#analyze" id="analyze">Analyzer</a><a id="history" href="#history">History</a><a id="templates" href="#templates">Templates</a></div>
+<button class="moon" aria-label="Toggle dark mode" onclick="document.body.dataset.theme=document.body.dataset.theme==='dark'?'light':'dark'">☾</button>
+<span class="tag">Browser edition</span></nav></header><main><section id="start">
+<div class="hero"><div class="eyebrow">✦ &nbsp; RESUME ANALYZER</div>
+<h1>Make every application <em>count.</em></h1>
+<p>Check your resume, find missing skills and get tailored advice from your AI coach.</p></div>
+<div class="grid">
+<form class="panel" id="upload" method="dialog">
+<h2>Upload your resume</h2>
+<label id="drop"><input id="pdf" type="file" name="pdf_file" accept=".pdf" required>
+<svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>
+<strong id="filename">Drop your resume here or <span>browse files</span></strong><small>PDF · Up to 10 MB · 20 pages max</small></label>
+<label for="job">Job description <small>Optional</small></label>
+<textarea id="job"  maxlength="12000" rows="4" placeholder="Paste a job description to check your match…"></textarea>
+<p role="alert" id="error"></p><button class="primary" id="run">Analyze resume &nbsp; →</button>
+</form>
+<aside><form id="sample" class="panel preview">
+<div class="between"><b>Report preview</b><small class="tag">Sample</small></div>
+<div class="summary"><div class="ring" style="--n:83"><b>83</b></div><div><strong>ATS estimate</strong><small>4 of 6 job keywords found</small></div></div>
+
+<div class="metric">Structure <b>100%</b></div><progress value="100" max="100"></progress>
+<div class="metric">Job keywords <b>67%</b></div><progress value="67" max="100"></progress>
+<div class="metric">Readability <b>50%</b></div><progress value="50" max="100"></progress>
+<button class="sample">Explore sample report &nbsp; ↗</button></form>
+<div class="note"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6"/></svg><div><b>Private by default</b><small>Your PDF stays in this browser. History lasts for this tab unless you opt to save it.</small></div></div></aside>
+</div></section>
+<section hidden id="layouts"><h1>Resume templates</h1><p>Choose a layout, edit the example text and print to PDF.</p>
+<button class="outline" onclick="document.getElementById('paper').className='classic'">Classic</button> <button class="outline" onclick="document.getElementById('paper').className='modern'">Modern</button> <button class="outline" onclick="print()">Print / Save PDF</button>
+<article id="paper" class="classic" contenteditable="true"><h1>Your Name</h1><p>City · Email · Phone · Portfolio</p><h2>Summary</h2><p>Target role and relevant experience</p><h2>Experience</h2><b>Role · Company · Dates</b><p>Describe an action, the tools you used and the result.</p><h2>Projects</h2><p>Project name · Link · Contribution</p><h2>Skills</h2><p>Tools and skills</p><h2>Education</h2><p>Degree · Institution · Year</p></article></section>
+<section hidden id="library"><h1>Resume history</h1>
+<p>By default, closing this tab clears its reports. Saved reports contain extracted text, job details and chat. Anyone with this browser profile can read them.</p>
+<label><input id="keep" type="checkbox"> Save reports on this device after closing the tab</label>
+<div class="panel"><div id="rows"></div><p id="diff"></p></div>
+</section>
+<section hidden id="result">
+<div class="between intro"><div><a href="#analyze">New analysis</a><h2 id="title"></h2></div><button class="outline" onclick="print()">Print / Save PDF</button></div>
+<div class="grid report"><section class="panel" id="scores"></section>
+<aside class="panel coach"><h2>✦ &nbsp; Career coach</h2>
+<p>Use guided practice instantly or enable Qwen for AI answers on this device.</p>
+<div id="engine"><button id="enable" class="outline">Enable AI · 491 MB</button>
+<small>Downloads <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF" rel="noreferrer" target="_blank">Qwen2.5</a> from Hugging Face. Allow a few minutes on Wi-Fi. A recent desktop browser works best.</small></div>
+<p role="status" id="status"></p>
+<div id="thread" aria-live="polite"></div>
+<div id="tools"><button>Explain my score</button><button>Rewrite my strongest bullet</button><button>Start a mock interview</button><button>Draft a cover letter</button><button>Build a 4-week learning plan</button></div>
+<form id="ask" method="dialog"><textarea required maxlength="1600" rows="3" placeholder="Ask your coach…" aria-label="Message"></textarea>
+<button class="primary">Send message</button></form><small>Check suggestions against your experience before using them.</small>
+</aside></div></section>
+<p role="alert" id="storageError"></p>
+<noscript>This workspace needs JavaScript for in-browser analysis.</noscript>
+</main><script type="module" src="./app.js"></script></body></html>
