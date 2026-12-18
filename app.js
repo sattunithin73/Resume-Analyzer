@@ -1,6 +1,6 @@
 import fixture from './data.js';
 import {analyze,extract} from './analysis.js';
-import {enable,enabled,answer} from './coach.js';
+import {enable,enabled,answer,factual} from './coach.js?v=2';
 
 const $=id=>document.getElementById(id);
 const make=(tag,text,cls='')=>{
@@ -151,16 +151,20 @@ $('ask').onsubmit=async e=>{
   const r=current,q=field.value.trim();
   if(!q||!r||processing)return;
   processing=true;send.disabled=true;
-  const ai=enabled();
+  const fact=factual(q),ai=enabled()&&!fact;
+  const controller=new AbortController();
+  $('stop').hidden=!ai;
+  $('stop').onclick=()=>controller.abort();
   send.textContent=ai?'Generating locally…':'Preparing guide…';
   bubble('user',q);
-  const reply=bubble('assistant',ai?'Qwen is thinking…':'Preparing…');
+  const reply=bubble('assistant',ai?'Qwen is processing on your device. This can take a minute…':'Preparing…');
   try{
     const output=await answer(r,q,text=>{
       reply.textContent=text;
       $('thread').scrollTop=$('thread').scrollHeight;
-    });
-    const content=(ai?'Qwen · ':'Guide · ')+output;
+    },controller.signal);
+    if(controller.signal.aborted){reply.textContent='Stopped.';return}
+    const content=(fact?'Report · ':ai?'Qwen · ':'Guide · ')+output;
     r.messages.push({role:'user',content:q},{role:'assistant',content});
     r.messages=r.messages.slice(-60);
     save();
@@ -168,8 +172,9 @@ $('ask').onsubmit=async e=>{
     if(current===r && !reply.isConnected)render(r);
     if(current===r && field.value.trim()===q)field.value='';
   }catch(err){
-    reply.textContent='Could not finish the answer. Try a shorter question. '+err.message;
+    reply.textContent=controller.signal.aborted?'Stopped.':'Could not finish the answer. Try a shorter question. '+err.message;
   }finally{
+    $('stop').hidden=true;
     processing=false;send.disabled=false;
     send.textContent='Send message';
     $('thread').scrollTop=$('thread').scrollHeight;
