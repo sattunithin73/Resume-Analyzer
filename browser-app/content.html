@@ -1,0 +1,20 @@
+<section hidden id="library"><h1>Resume history</h1>
+<p>By default, closing this tab clears its reports. Saved reports contain extracted text, job details and chat. Anyone with this browser profile can read them.</p>
+<label><input id="keep" type="checkbox"> Save reports on this device after closing the tab</label>
+<div class="panel"><div id="rows"></div><p id="diff"></p></div>
+</section>
+<section hidden id="result">
+<div class="between intro"><div><a href="#analyze">New analysis</a><h2 id="title"></h2></div><button class="outline" onclick="print()">Print / Save PDF</button></div>
+<div class="grid report"><section class="panel" id="scores"></section>
+<aside class="panel coach"><h2>✦ &nbsp; Career coach</h2>
+<p>Use guided practice instantly or enable Qwen for AI answers on this device.</p>
+<div id="engine"><button id="enable" class="outline">Enable AI · 491 MB</button>
+<small>Downloads <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF" rel="noreferrer" target="_blank">Qwen2.5</a> from Hugging Face. Allow a few minutes on Wi-Fi. A recent desktop browser works best.</small></div>
+<p role="status" id="status"></p>
+<div id="thread" aria-live="polite"></div>
+<div id="tools"><button>Explain my score</button><button>Rewrite my strongest bullet</button><button>Start a mock interview</button><button>Draft a cover letter</button><button>Build a 4-week learning plan</button></div>
+<form id="ask" method="dialog"><textarea required maxlength="1600" rows="3" placeholder="Ask your coach…" aria-label="Message"></textarea>
+<button class="primary">Send message</button><button hidden type="button" class="outline" id="stop">Stop generating</button></form><small>Check suggestions against your experience before using them.</small>
+</aside></div></section>
+<p role="alert" id="storageError"></p>
+<noscript>This workspace needs JavaScript for in-browser analysis.</noscript>

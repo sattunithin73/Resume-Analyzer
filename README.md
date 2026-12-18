@@ -1,5 +1,26 @@
 # ResumeAI
 
+**[Try the public browser edition](https://sattunithin73.github.io/Resume-Analyzer/)**
+
+Open the sample report or select a searchable PDF. The browser processes the PDF on your device. Reports and chat stay in the tab by default. History can save them in this browser profile, so avoid enabling that option on a shared computer.
+
+Guided practice works immediately. For generative chat select **Enable AI** in a report. This downloads Qwen2.5-0.5B-Instruct (about 491 MB) from Hugging Face into browser storage. Use a recent desktop browser with WebAssembly and enough memory. Replies can be slow on older devices. Check generated text for errors.
+
+GitHub Pages serves the public app from the `gh-pages` branch. It has no server accounts or cross-device sync. The Django edition below provides accounts, server-backed reports and a larger model.
+
+## Build and test the browser edition
+
+From the repository root, with Node.js and Python installed, run
+
+    npm ci --prefix browser-app --ignore-scripts
+    python browser-app/build.py
+    node --test browser-app/check.mjs
+    python -m http.server 8080 --bind 127.0.0.1 --directory browser-app/dist
+
+Open http://127.0.0.1:8080/. Only the generated contents of `browser-app/dist` belong on Pages. The build reuses the Django layout, skill list and sample fixture. Browser dependencies include PDF.js, wllama and Bootstrap. Their licenses ship alongside the assets.
+
+## Django edition
+
 A Django workspace for PDF review, job matching and private local coaching using Qwen2.5-1.5B-Instruct (Q4_K_M) and llama.cpp. Tested on Windows with Python 3.13.5.
 
 ## Run locally

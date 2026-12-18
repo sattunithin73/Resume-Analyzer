@@ -1,0 +1,15 @@
+[hidden]{display:none!important}
+body{font-size:16px}
+#library .panel{margin-top:18px}
+#engine{background:var(--wash);padding:14px;border-radius:12px}
+#engine small,#ask small,#thread,#tools{margin-top:10px}
+#status{margin:8px 0;font-size:14px;color:var(--a);overflow-wrap:anywhere}
+#storageError{color:#c54a43}
+#thread div{white-space:pre-wrap}
+#ask button{margin-bottom:10px}
+#scores pre{color:inherit}
+#filename,#title,.rowline a{overflow-wrap:anywhere}
+#paper{overflow-wrap:anywhere}
+#tools button{font-size:14px}
+@media(max-width:420px){nav .tag{display:none}}
+@media print{body{background:white!important}#scores{color:black}#scores progress{print-color-adjust:exact}#storageError{display:none}}

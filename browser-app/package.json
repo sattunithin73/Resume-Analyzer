@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "@wllama/wllama": "2.3.7",
+    "bootstrap": "5.3.8",
+    "pdfjs-dist": "5.7.284"
+  },
+  "type": "module"
+}
