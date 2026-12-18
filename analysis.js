@@ -52,4 +52,3 @@ export async function extract(file) {
     return text.trim();
   }finally{await task.destroy()}
 }
-

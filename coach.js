@@ -65,6 +65,19 @@ export function factual(q){
   return /\b(missing|lack|gaps?|absent|not listed|not mentioned)\b/i.test(q)
     && !/\b(plan|project|roadmap|rewrite|letter|interview|teach)\b/i.test(q);
 }
+export function polishBullet(original,output){
+  const numbers=s=>(s.match(/\d+(?:\.\d+)?%?/g)||[]).sort().join('|');
+  const plain=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const clauses=original.match(/^(.+?) and (reduced|increased|improved|saved|grew|cut|boosted) (.+?)[.]?$/i);
+  const draft=output.replace(/^[-*•\s"]+/,'').replace(/"$/,'');
+  if(numbers(original)===numbers(draft) && plain(original)!==plain(draft) && draft.length>15 && !/^(here|you |i |we |sure|rewrite)/i.test(draft))return draft;
+  if(clauses){
+    const [,action,verb,result]=clauses;
+    return verb[0].toUpperCase()+verb.slice(1)+' '+result+' and '+action[0].toLowerCase()+action.slice(1)+'.';
+  }
+  return 'Keep this factual line: '+original+'\nAdd a specific detail about how you achieved it.';
+}
+
 export async function answer(r,q,show,signal){
   if(factual(q)){
     if(!r.missing.length)return r.summary+' No missing terms flagged.';
@@ -77,10 +90,10 @@ export async function answer(r,q,show,signal){
     .sort((a,b)=>Number(/\d/.test(b))-Number(/\d/.test(a)))[0]||r.text.slice(0,350);
   const topic=r.missing.slice(0,3).join(' and ')||'job interview skills';
   const tasks={
-    'Explain my score':'In one sentence give an example of this edit: '+(r.fixes[0]||'Proofread job dates.'),
-    'Rewrite my strongest bullet':'Rewrite this resume bullet using a strong verb. Keep every number. Output one line only. '+best,
+    'Explain my score':'My resume has '+r.text.trim().split(/\s+/).length+' words. Suggest one specific way to improve it based on this check: '+(r.fixes[0]||'Proofread job dates.'),
+    'Rewrite my strongest bullet':'Write one result-first resume bullet. Start with the impact, then the action. Keep all numbers unchanged: '+best,
     'Start a mock interview':'Ask me one technical interview question about this project. Stop after the question mark. '+best,
-    'Draft a cover letter':'Write one first person sentence on how I could use this experience to help your team in future: '+best,
+    'Draft a cover letter':'Complete this sentence in my letter, starting with "I would". No numbers. I would bring my skills to your team by ... My background: '+best,
     'Build a 4-week learning plan':'Suggest one small beginner practice project to learn '+topic+'. Give one sentence only.'
   };
   const special=Object.hasOwn(tasks,q);
@@ -93,14 +106,12 @@ export async function answer(r,q,show,signal){
   output=output.trim().replace(/\*\*/g,'');
   if(!output.trim())throw Error('Empty answer. Try a shorter question.');
   if(q==='Start a mock interview')return output.includes('?')?output.split('?')[0]+'?':guide(r,q);
-  if(q==='Rewrite my strongest bullet'){
-    const numbers=s=>(s.match(/\d+(?:\.\d+)?%?/g)||[]).sort().join('|');
-    if(numbers(best)!==numbers(output))return 'The draft changed a number. Keep the original facts:\n'+best;
-  }
   if(special)output=output.split('\n')[0].split(/(?<=[.!?])\s/)[0];
+  if(q==='Rewrite my strongest bullet')return polishBullet(best,output);
   if(q==='Draft a cover letter'){
+    if(!/^I (would|could|hope|look forward|aim|am eager)/i.test(output)||/\d|\[|\.{3}/.test(output))
+      output='I would welcome the opportunity to discuss how this experience could support your team’s goals.';
     return guide(r,q).replace('I would welcome a conversation about how I could help your team with [priority].',output+' Thank you for considering my application.');
   }
   return prefix+output.trim();
 }
-

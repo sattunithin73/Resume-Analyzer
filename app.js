@@ -1,6 +1,6 @@
 import fixture from './data.js';
 import {analyze,extract} from './analysis.js';
-import {enable,enabled,answer,factual} from './coach.js?v=2';
+import {enable,enabled,answer,factual} from './coach.js?v=3';
 
 const $=id=>document.getElementById(id);
 const make=(tag,text,cls='')=>{
@@ -180,4 +180,3 @@ $('ask').onsubmit=async e=>{
     $('thread').scrollTop=$('thread').scrollHeight;
   }
 };
-
