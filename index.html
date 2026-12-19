@@ -61,6 +61,7 @@ progress:first-of-type::-webkit-progress-value{background:#38bb98}
 .note small{margin-top:3px}
 .intro{margin-bottom:22px;flex-wrap:wrap;overflow-wrap:anywhere}
 .intro h2{margin:10px 0 0}
+.intro .download{width:auto;padding:11px 18px;font-size:15px}
 .rowline{padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .rowline a{margin-right:auto}
 .account{max-width:460px;margin:auto}
@@ -133,7 +134,7 @@ body{font-size:16px}
 <div class="panel"><div id="rows"></div><p id="diff"></p></div>
 </section>
 <section hidden id="result">
-<div class="between intro"><div><a href="#analyze">New analysis</a><h2 id="title"></h2></div><button class="outline" onclick="print()">Print / Save PDF</button></div>
+<div class="between intro"><div><a href="#analyze">New analysis</a><h2 id="title"></h2></div><button type="button" class="primary download" id="downloadReport">Download report PDF</button></div>
 <div class="grid report"><section class="panel" id="scores"></section>
 <aside class="panel coach"><h2>✦ &nbsp; Career coach</h2>
 <p>Get instant answers about your score, skills and next steps. No model download.</p>
@@ -150,4 +151,4 @@ body{font-size:16px}
 </aside></div></section>
 <p role="alert" id="storageError"></p>
 <noscript>This workspace needs JavaScript for in-browser analysis.</noscript>
-</main><script type="module" src="./app.js?v=6"></script></body></html>
+</main><script type="module" src="./app.js?v=7"></script></body></html>

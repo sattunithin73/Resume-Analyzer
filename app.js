@@ -1,6 +1,7 @@
 import fixture from './data.js';
 import {analyze,extract} from './analysis.js';
 import {enabled,respond,factual,contextFor} from './coach.js?v=6';
+import {downloadReport} from './report-pdf.js';
 
 const $=id=>document.getElementById(id);
 const make=(tag,text,cls='')=>{
@@ -11,6 +12,7 @@ const make=(tag,text,cls='')=>{
 };
 const key='resumeai.v1';
 let reports=[],current,processing=false;
+$('downloadReport').onclick=()=>{if(current)downloadReport(current)};
 try{
   $('keep').checked=localStorage.getItem(key)!==null;
   reports=JSON.parse(($('keep').checked?localStorage:sessionStorage).getItem(key)||'[]');
