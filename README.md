@@ -1,65 +1,264 @@
-# ResumeAI
+# ResumeAI | AI-Powered Resume Analyzer
 
-**[Try the public browser edition](https://sattunithin73.github.io/Resume-Analyzer/)**
+An AI-powered resume analysis platform that helps job seekers evaluate their resumes, identify missing skills, compare job descriptions and receive personalized improvement suggestions.
 
-Open the sample report or select a searchable PDF. The browser processes the PDF on your device. Reports and chat stay in the tab by default. History can save them in this browser profile, so avoid enabling that option on a shared computer.
+Built using Python, Django REST Framework, JavaScript and AI-powered coaching, with support for browser-based analysis and a local Django workspace.
 
-Choose **Download report PDF** on a completed report to save a PDF directly. The PDF includes the original filename, score breakdown, missing keywords, strengths and suggested edits. The full resume, job description and chat transcript are excluded.
+**[Live Demo](https://sattunithin73.github.io/Resume-Analyzer/)** |
+**[GitHub Repository](https://github.com/sattunithin73/Resume-Analyzer)** |
+**[Portfolio](https://nithin-portfolio-gules.vercel.app/)**
 
-In **Templates**, choose Classic or Modern, edit the example text, and select **Download resume PDF**. Your browser creates an A4 resume from the current editor content without opening a print dialog. The file excludes app branding, coaching and analysis. Edits last until you reload or leave the page.
+---
 
-Guided practice and report lookups run in the browser. For generative coaching, review **Preview shared context** and check **Use Cloudflare AI for this report**. The site sends your question, selected resume and job text, report details and recent messages to Cloudflare Workers AI. The PDF stays on your device. Review the preview for personal information before sending. Check generated drafts for accuracy.
+## Project Overview
 
-No AI model download is required. If the free quota runs out, the network fails or the request takes over 12 seconds, the site labels its local fallback answers **Guide**. See [Worker configuration and tests](cloud-coach/README.md).
+ResumeAI helps candidates improve their resumes before applying for jobs by providing structured feedback, keyword analysis and actionable recommendations.
 
-GitHub Pages serves the public app from the `gh-pages` branch. It has no server accounts or cross-device sync. The Django edition below provides accounts, server-backed reports and a larger model.
+The application combines rule-based resume evaluation with AI-powered coaching to help users understand their strengths and areas for improvement.
 
-## Build and test the browser edition
+The project supports two editions:
 
-From the repository root, with Node.js and Python installed, run
+- **Browser Edition** – A publicly accessible application that processes resumes directly in the browser.
+- **Django Edition** – A backend-powered application with user accounts, persistent reports and local AI inference.
 
-    npm ci --prefix browser-app --ignore-scripts
-    python browser-app/build.py
-    node --test browser-app/check.mjs cloud-coach/check.mjs
-    python -m http.server 8080 --bind 127.0.0.1 --directory browser-app/dist
+## Key Features
 
-Open http://127.0.0.1:8080/. Only the generated contents of `browser-app/dist` belong on Pages. The build reuses the Django layout, skill list and sample fixture. Browser dependencies include PDF.js and Bootstrap. The Worker accepts browser calls from the published GitHub Pages origin. Local preview uses guided responses.
+- PDF resume upload and text extraction.
+- ATS-style resume scoring.
+- Job description matching.
+- Missing keyword identification.
+- Resume strengths and improvement suggestions.
+- Interactive AI-powered resume coaching.
+- Interview question practice.
+- Resume analysis history and score comparison.
+- Classic and Modern resume templates.
+- Downloadable PDF analysis reports.
+- Resume PDF generation.
+- User authentication in the Django edition.
+- Privacy-focused browser processing.
+- Sample reports for exploring the application.
 
-## Django edition
+## Tech Stack
 
-A Django workspace for PDF review, job matching and private local coaching using Qwen2.5-1.5B-Instruct (Q4_K_M) and llama.cpp. Tested on Windows with Python 3.13.5.
+| Category | Technologies |
+|----------|--------------|
+| Programming Languages | Python, JavaScript |
+| Frontend | HTML5, CSS3, JavaScript, Bootstrap 5 |
+| Backend | Django 6, Django REST Framework |
+| Database | SQLite, PostgreSQL |
+| AI & LLM | Qwen2.5-1.5B-Instruct, Cloudflare Workers AI |
+| Local AI Inference | llama.cpp |
+| PDF Processing | pdfplumber, PDF.js |
+| Background Processing | Celery, Redis |
+| API Development | REST APIs |
+| Version Control | Git, GitHub |
+| Deployment | GitHub Pages (Browser Edition) |
+| AI Development Assistant | OpenAI Codex |
 
-## Run locally
+## System Architecture
 
-From PowerShell in this folder, use the existing virtual environment and run the last command. For a fresh checkout run all four.
+```mermaid
+flowchart TD
+    A[User] --> B[Resume Upload]
+    B --> C[PDF Text Extraction]
+    C --> D[Resume Analysis Engine]
+    E[Job Description] --> D
+    D --> F[Score Calculation]
+    D --> G[Keyword Matching]
+    F --> H[Analysis Dashboard]
+    G --> H
+    H --> I[AI Resume Coach]
+    H --> J[PDF Report]
+    H --> K[Analysis History]
+```
 
-    py -3.13 -m venv venv
-    .\venv\Scripts\python.exe -m pip install -r requirements.txt
-    .\setup-coach.ps1
-    .\run-local.ps1
+## How It Works
 
-Open http://127.0.0.1:8030/ and choose Explore sample report or upload a searchable PDF (10 MB, 20 pages maximum). Setup downloads the Windows x64 CPU runtime and about 1.12 GB of model weights once, checks their SHA-256 hashes and stores them under venv/coach. No API account is needed. Leave the launcher running while using the app. To run without coaching, use python manage.py runserver 127.0.0.1:8030 --settings=core.local from the activated environment.
+1. Upload a searchable PDF resume.
+2. Optionally enter a job description.
+3. Extract and process resume content.
+4. Evaluate resume structure, readability and keyword coverage.
+5. Generate a resume score and detailed feedback.
+6. Review missing keywords and improvement suggestions.
+7. Interact with the AI coach for personalized guidance.
+8. Download the analysis report or create an updated resume.
 
-Local mode uses workspace.sqlite3 and media/local with synchronous processing. It does not import existing PostgreSQL data. Restart after changes. Run tests with
+## Resume Scoring System
 
-    .\venv\Scripts\python.exe manage.py test --settings=core.local
+The application evaluates resumes using the following criteria.
 
-## Using the workspace
+| Evaluation Criteria | Description |
+|--------------------|-------------|
+| Contact Information | Checks essential contact details |
+| Structure | Evaluates resume organization and sections |
+| Impact | Reviews achievement-oriented content |
+| Readability | Evaluates content clarity and presentation |
+| Keyword Matching | Compares resume keywords against a job description |
 
-- Scores average contact, structure, impact and readability checks with optional exact keyword coverage. These English-language heuristics can miss synonyms and context.
-- Local inference uses a private loopback API on 127.0.0.1:8031. The generated token stays under venv/coach. Nothing in the coaching flow uses a paid key. The model sees an excerpt of the resume, job description, scores, and recent conversation. Check claims and numbers in drafts. The small model can miss details. CPU and RAM affect response time.
-- Test the running model using `.\venv\Scripts\python.exe -m resumes.live_check` in a second terminal. This uses a synthetic sample with a separate in-memory database.
-- Model and runtime sources are [Qwen](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) and [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13435).
-- History compares overall scores. Sign in from the same session to transfer guest reports to an account. Delete unwanted reports before leaving a guest session. Expired sessions can leave inaccessible stored files and records.
-- Edit Classic or Modern templates directly and choose **Download resume PDF** before leaving. Template edits are temporary.
-- API writes use a CSRF token from the page and the same cookie session. Upload multipart pdf_file and optional job_description to /api/resumes/upload/. Use the returned id at /api/resumes/<id>/result/ and /api/resumes/<id>/chat/.
+The overall score is calculated by averaging the applicable evaluation criteria.
 
-See DEPLOYMENT.md for PostgreSQL and Celery. Older project summaries describe the original version.
+The scoring system uses English-language heuristics and exact keyword matching. Scores are intended as guidance and do not guarantee results from an employer's ATS.
+
+## AI Integration
+
+### Browser Edition
+
+- Cloudflare Workers AI integration.
+- Optional AI-powered resume coaching.
+- Built-in guided responses.
+- Local fallback when cloud AI is unavailable.
+- User-controlled sharing of resume context.
+
+### Django Edition
+
+- Qwen2.5-1.5B-Instruct language model.
+- Local inference using llama.cpp.
+- Resume-specific conversational assistance.
+- Private local model execution.
+- No paid API key required for local coaching.
+
+## Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/sattunithin73/Resume-Analyzer.git
+cd Resume-Analyzer
+```
+
+### 2. Create a Virtual Environment
+
+Using Windows PowerShell with Python 3.13:
+
+```powershell
+py -3.13 -m venv venv
+```
+
+### 3. Install Dependencies
+
+```powershell
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### 4. Configure the Local AI Coach
+
+```powershell
+.\setup-coach.ps1
+```
+
+This downloads the local AI runtime and approximately 1.12 GB of model weights.
+
+### 5. Start the Application
+
+```powershell
+.\run-local.ps1
+```
+
+Open the application at:
+
+http://127.0.0.1:8030/
+
+### Run Without Local AI
+
+```powershell
+.\venv\Scripts\python.exe manage.py migrate --settings=core.local
+.\venv\Scripts\python.exe manage.py runserver 127.0.0.1:8030 --settings=core.local
+```
+
+## Browser Edition Setup
+
+With Node.js, npm and Python installed, run:
+
+```bash
+npm ci --prefix browser-app --ignore-scripts
+python browser-app/build.py
+python -m http.server 8080 --bind 127.0.0.1 --directory browser-app/dist
+```
+
+Open the application at:
+
+http://127.0.0.1:8080/
+
+## REST API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/resumes/upload/` | Upload and analyze a resume |
+| GET | `/api/resumes/` | Retrieve analysis history |
+| GET | `/api/resumes/{id}/result/` | Retrieve analysis results |
+| POST | `/api/resumes/{id}/chat/` | Interact with the AI coach |
+| DELETE | `/api/resumes/{id}/` | Delete a resume and its report |
+
+API requests use session-based access and CSRF protection for write operations.
+
+## Testing
+
+### Django Tests
+
+```powershell
+.\venv\Scripts\python.exe manage.py test --settings=core.local
+```
+
+### Browser and Cloud Coach Tests
+
+```bash
+node --test browser-app/check.mjs cloud-coach/check.mjs
+```
+
+## Privacy and Data Handling
+
+- Browser-based PDF processing happens on the user's device.
+- Browser history storage is optional.
+- Cloud AI requires user consent before sharing context.
+- Users can preview information shared with the cloud AI.
+- Local AI coaching runs on the user's machine.
+- Users can delete stored resume reports.
+- Downloaded analysis reports exclude the full resume, job description and chat transcript.
+
+## Deployment
+
+The browser edition is deployed using GitHub Pages.
+
+**Live Application:** https://sattunithin73.github.io/Resume-Analyzer/
+
+The Django edition supports a production configuration using PostgreSQL, Redis and Celery.
+
+For additional configuration, refer to:
+
+- [Deployment Guide](DEPLOYMENT.md)
+- [Cloud Coach Configuration](cloud-coach/README.md)
+
+## Technical Highlights
+
+- Full-stack web application development.
+- RESTful API design and integration.
+- PDF parsing and text extraction.
+- Rule-based resume evaluation.
+- Large Language Model integration.
+- Local AI model inference.
+- Asynchronous task processing configuration.
+- Database management.
+- Automated testing and debugging.
+- AI-assisted software development.
+
+## Development Approach
+
+I developed ResumeAI using Python, Django and JavaScript, with OpenAI Codex as an AI coding assistant during development.
+
+The project demonstrates the integration of traditional software engineering practices with modern AI-assisted development workflows.
 
 ## Author
 
-Nithin S · Python Full Stack Developer · [GitHub](https://github.com/sattunithin73) · [LinkedIn](https://linkedin.com/in/sattu-nithin-63b00a286)
+**Sattu Nithin**
+
+Python Full Stack Developer | Software Engineer
+
+- [GitHub](https://github.com/sattunithin73)
+- [LinkedIn](https://www.linkedin.com/in/sattu-nithin-63b00a286/)
+- [Portfolio](https://nithin-portfolio-gules.vercel.app/)
 
 ## License
 
-This project is licensed under the MIT License. The model and runtime are downloaded separately under their own licenses.
+This project is licensed under the MIT License.
+
+The AI models and inference runtime are distributed under their respective licenses.
