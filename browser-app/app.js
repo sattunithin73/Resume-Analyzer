@@ -1,6 +1,6 @@
 import fixture from './data.js';
 import {analyze,extract} from './analysis.js';
-import {enable,enabled,answer,factual} from './coach.js?v=3';
+import {enabled,respond,factual,contextFor} from './coach.js?v=5';
 
 const $=id=>document.getElementById(id);
 const make=(tag,text,cls='')=>{
@@ -89,6 +89,10 @@ function bubble(role,text){
   return node;
 }
 function render(r){
+  $('engine').hidden=!enabled();
+  $('cloud').checked=false;
+  $('context').textContent=contextFor(r);
+  $('status').textContent=enabled()?'Local guidance active':'Local guidance · No cloud connection';
   $('title').textContent=r.name;
   const panel=$('scores'),summary=make('div','','summary'),ring=make('div','','ring'),desc=make('div','');
   ring.style.setProperty('--n',r.score);
@@ -132,45 +136,37 @@ window.addEventListener('hashchange',route);
 route();
 
 const field=$('ask').querySelector('textarea'),send=$('ask').querySelector('button');
-$('tools').onclick=e=>{if(e.target.tagName==='BUTTON'){field.value=e.target.textContent;field.focus()}};
+function preview(){if(current)$('context').textContent=contextFor(current,field.value.trim())}
+field.oninput=preview;
+$('tools').onclick=e=>{if(e.target.tagName==='BUTTON'){field.value=e.target.textContent;preview();field.focus()}};
 const status=message=>{$('status').textContent=message};
-$('enable').onclick=async()=>{
-  $('enable').disabled=true;
-  try{
-    await enable(status);
-    $('engine').hidden=true;
-    status('Qwen ready · On-device AI');
-  }catch(err){
-    status('AI could not load. '+err.message+' Guided practice remains available.');
-    $('enable').disabled=false;
-    $('enable').textContent='Retry download';
-  }
-};
+$('cloud').onchange=()=>status($('cloud').checked?'Cloudflare AI enabled · Local backup ready':'Local guidance active');
 $('ask').onsubmit=async e=>{
   e.preventDefault();
   const r=current,q=field.value.trim();
   if(!q||!r||processing)return;
   processing=true;send.disabled=true;
-  const fact=factual(q),ai=enabled()&&!fact;
+  const ai=enabled()&&$('cloud').checked&&!factual(q);
   const controller=new AbortController();
   $('stop').hidden=!ai;
   $('stop').onclick=()=>controller.abort();
-  send.textContent=ai?'Generating locally…':'Preparing guide…';
+  send.textContent=ai?'Asking Cloudflare…':'Checking report…';
   bubble('user',q);
-  const reply=bubble('assistant',ai?'Qwen is processing on your device. This can take a minute…':'Preparing…');
+  const reply=bubble('assistant',ai?'Preparing a reply…':'Checking…');
   try{
-    const output=await answer(r,q,text=>{
-      reply.textContent=text;
-      $('thread').scrollTop=$('thread').scrollHeight;
-    },controller.signal);
+    const output=await respond(r,q,{consent:ai,signal:controller.signal});
     if(controller.signal.aborted){reply.textContent='Stopped.';return}
-    const content=(fact?'Report · ':ai?'Qwen · ':'Guide · ')+output;
+    const content=output.source+' · '+output.text;
     r.messages.push({role:'user',content:q},{role:'assistant',content});
     r.messages=r.messages.slice(-60);
     save();
+    if(current===r){
+      status(output.note||($('cloud').checked?'Cloudflare AI enabled · Local backup ready':'Local guidance active'));
+    }
     reply.textContent=content;
     if(current===r && !reply.isConnected)render(r);
     if(current===r && field.value.trim()===q)field.value='';
+    preview();
   }catch(err){
     reply.textContent=controller.signal.aborted?'Stopped.':'Could not finish the answer. Try a shorter question. '+err.message;
   }finally{

@@ -1,0 +1,12 @@
+{
+  "name": "resumeai-coach-73",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "ai": { "binding": "AI" },
+  "ratelimits": [
+    { "name": "PER_VISITOR", "namespace_id": "7301", "simple": { "limit": 6, "period": 60 } }
+  ]
+}

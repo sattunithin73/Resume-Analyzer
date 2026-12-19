@@ -2,6 +2,8 @@
 body{font-size:16px}
 #library .panel{margin-top:18px}
 #engine{background:var(--wash);padding:14px;border-radius:12px}
+#engine details{margin-top:8px;font-size:14px}
+#engine pre{white-space:pre-wrap;max-height:160px;overflow:auto;color:inherit}
 #engine small,#ask small,#thread,#tools{margin-top:10px}
 #status{margin:8px 0;font-size:14px;color:var(--a);overflow-wrap:anywhere}
 #storageError{color:#c54a43}

@@ -4,7 +4,9 @@
 
 Open the sample report or select a searchable PDF. The browser processes the PDF on your device. Reports and chat stay in the tab by default. History can save them in this browser profile, so avoid enabling that option on a shared computer.
 
-Guided practice works immediately. For generative chat select **Enable AI** in a report. This downloads Qwen2.5-0.5B-Instruct (about 491 MB) from Hugging Face into browser storage. Use a recent desktop browser with WebAssembly and enough memory. Replies can be slow on older devices. Check generated text for errors.
+Guided practice and report lookups run in the browser. For generative coaching, review **Preview shared context** and check **Use Cloudflare AI for this report**. The site sends your question, selected resume and job text, report details and recent messages to Cloudflare Workers AI. The PDF stays on your device. Review the preview for personal information before sending. Check generated drafts for accuracy.
+
+No AI model download is required. If the free quota runs out, the network fails or the request takes over 12 seconds, the site labels its local fallback answers **Guide**. See [Worker configuration and tests](cloud-coach/README.md).
 
 GitHub Pages serves the public app from the `gh-pages` branch. It has no server accounts or cross-device sync. The Django edition below provides accounts, server-backed reports and a larger model.
 
@@ -14,10 +16,10 @@ From the repository root, with Node.js and Python installed, run
 
     npm ci --prefix browser-app --ignore-scripts
     python browser-app/build.py
-    node --test browser-app/check.mjs
+    node --test browser-app/check.mjs cloud-coach/check.mjs
     python -m http.server 8080 --bind 127.0.0.1 --directory browser-app/dist
 
-Open http://127.0.0.1:8080/. Only the generated contents of `browser-app/dist` belong on Pages. The build reuses the Django layout, skill list and sample fixture. Browser dependencies include PDF.js, wllama and Bootstrap. Their licenses ship alongside the assets.
+Open http://127.0.0.1:8080/. Only the generated contents of `browser-app/dist` belong on Pages. The build reuses the Django layout, skill list and sample fixture. Browser dependencies include PDF.js and Bootstrap. The Worker accepts browser calls from the published GitHub Pages origin. Local preview uses guided responses.
 
 ## Django edition
 

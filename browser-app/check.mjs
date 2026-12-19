@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { analyze, extract } from './dist/analysis.js';
-import { answer, enabled, polishBullet } from './dist/coach.js';
+import { answer, polishBullet } from './dist/coach.js';
 import fixture from './dist/data.js';
 
 const r = {...fixture, ...analyze(fixture.text,fixture.job), messages:[]};
 test('Copied bullets and altered numbers get an impact-first alternative',()=>{
   const line='Built a Django dashboard for 500 users and reduced report generation time by 30%.';
-  for(const draft of [line,line.replace('500','900')]){
+  for(const draft of [line,line.replace('500','900'),line.replace('Built','Developed').replace('500','500+')]){
     assert.equal(polishBullet(line,draft),'Reduced report generation time by 30% and built a Django dashboard for 500 users.');
   }
 });
@@ -31,7 +31,6 @@ test('PDF checks happen before reading bytes', async () => {
   await assert.rejects(extract({name:'cv.pdf',size:11000000}),/10 MB/);
 });
 test('Guided actions work even without a model download',async () => {
-  assert.equal(enabled(),false);
   for (const [input,pattern] of [
     ['Explain my score',/83\/100/],
     ['Rewrite my strongest bullet',/500 users/],

@@ -34,3 +34,6 @@ preview-local/
 *.gguf
 *.sqlite3*
 *.part
+
+.wrangler/
+.dev.vars*
