@@ -1,6 +1,6 @@
 import fixture from './data.js';
 import {analyze,extract} from './analysis.js';
-import {enabled,respond,factual,contextFor} from './coach.js?v=5';
+import {enabled,respond,factual,contextFor} from './coach.js?v=6';
 
 const $=id=>document.getElementById(id);
 const make=(tag,text,cls='')=>{

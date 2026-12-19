@@ -21,7 +21,8 @@ export function contextFor(r,q=''){
     return clean('Resume excerpt\n'+body.slice(0,2400)+'\n\nSkills in both documents: '+matches.join(', '));
   }
   if(/follow[- ]?up|interview feedback/i.test(q)||r.messages.at(-2)?.content==='Start a mock interview'){
-    return clean('Resume excerpt\n'+body.slice(0,1900)+'\n\nMock interview\n'+recent);
+    const question=r.messages.at(-1)?.content||'';
+    return clean('Resume excerpt\n'+body.slice(0,1900)+'\n\nLast interview question\n'+question.slice(0,500));
   }
   if(q==='Build a 4-week learning plan')return 'Study topics: '+(r.missing.join(', ')||r.fixes.join('; ')||'interview preparation');
   return clean([

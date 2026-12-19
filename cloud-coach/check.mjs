@@ -54,6 +54,15 @@ test('A letter cannot use job-only skills or unsupported claims from chat',async
   assert.equal(answer.source,'Guide');
   assert.doesNotMatch(answer.text,/docker|redis/i);
 });
+test('Interview follow-up excludes earlier keyword advice',()=>{
+  const prior={...report,messages:[
+    {role:'assistant',content:'Missing terms: Docker, Redis.'},
+    {role:'user',content:'Start a mock interview'},
+    {role:'assistant',content:'What changed in the dashboard?'}]};
+  const excerpt=contextFor(prior,'My dashboard supports 500 users.');
+  assert.doesNotMatch(excerpt,/docker|redis/i);
+  assert.match(excerpt,/What changed in the dashboard/);
+});
 
 test('Origin, consent, question size and rate limit enforced', async()=>{
   const data={question,context:'',consent:true};

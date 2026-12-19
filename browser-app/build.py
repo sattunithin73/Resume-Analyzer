@@ -44,7 +44,7 @@ start = start.replace('id="upload"', 'id="upload" method="dialog"').replace('nam
 layouts = '<section hidden id="layouts">' + upload.split('<section hidden id="layouts">')[1].split('{% endif %}')[0]
 layouts = layouts.replace('paper.className', "document.getElementById('paper').className")
 body = read('browser-app/content.html')
-save('index.html', base + start + layouts + body + '</main><script type="module" src="./app.js?v=5"></script></body></html>')
+save('index.html', base + start + layouts + body + '</main><script type="module" src="./app.js?v=6"></script></body></html>')
 skills = read('resumes/services/coach.py').split('SKILLS = """')[1].split('"""')[0].split()
 sample = read('resumes/views.py').split('def sample(request):')[1]
 fixture = {'skills':skills, 'text':sample.split('"""')[1], 'job':sample.split("job = '")[1].split("'")[0]}
