@@ -57,7 +57,11 @@ progress:first-of-type::-webkit-progress-value{background:#38bb98}
 .note small{margin-top:3px}
 .intro{margin-bottom:22px;flex-wrap:wrap;overflow-wrap:anywhere}
 .intro h2{margin:10px 0 0}
-.intro .download{width:auto;padding:11px 18px;font-size:15px}
+.primary.download{width:auto;padding:11px 18px;font-size:15px}
+.template-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.template-actions [aria-pressed="true"]{color:var(--a);background:var(--wash);border-color:var(--a)}
+#resumeStatus:not(:empty){margin-top:10px}
+@media(max-width:480px){.template-actions .download{width:100%}}
 .rowline{padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .rowline a{margin-right:auto}
 .account{max-width:460px;margin:auto}

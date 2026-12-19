@@ -2,6 +2,7 @@
 <div class="between intro"><div><a href="/">← New analysis</a><h2>{{ current.original_filename }}</h2></div><button type="button" id="downloadReport" class="primary download">Download report PDF</button></div>
 {{ report|json_script:"reportData" }}
 <script type="module">
+{% include "pdf-core.js" %}
 {% include "report-pdf.js" %}
 document.getElementById('downloadReport').onclick=()=>downloadReport(JSON.parse(document.getElementById('reportData').textContent));
 </script>

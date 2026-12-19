@@ -12,6 +12,9 @@ class ResumeUploadTestCase(TestCase):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'upload.html')
+        self.assertContains(response, 'Download resume PDF')
+        self.assertContains(response, 'bindResumeEditor();')
+        self.assertNotContains(response, 'onclick="print()"')
 
     def test_api_list_resumes_empty(self):
         response = self.client.get('/api/resumes/')

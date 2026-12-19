@@ -4,7 +4,9 @@
 
 Open the sample report or select a searchable PDF. The browser processes the PDF on your device. Reports and chat stay in the tab by default. History can save them in this browser profile, so avoid enabling that option on a shared computer.
 
-Choose **Download report PDF** on a completed report to save a PDF directly. The PDF includes the original filename, score breakdown, missing keywords, strengths and suggested edits. The full resume, job description and chat transcript are excluded. The separate template editor still uses the browser print dialog.
+Choose **Download report PDF** on a completed report to save a PDF directly. The PDF includes the original filename, score breakdown, missing keywords, strengths and suggested edits. The full resume, job description and chat transcript are excluded.
+
+In **Templates**, choose Classic or Modern, edit the example text, and select **Download resume PDF**. Your browser creates an A4 resume from the current editor content without opening a print dialog. The file excludes app branding, coaching and analysis. Edits last until you reload or leave the page.
 
 Guided practice and report lookups run in the browser. For generative coaching, review **Preview shared context** and check **Use Cloudflare AI for this report**. The site sends your question, selected resume and job text, report details and recent messages to Cloudflare Workers AI. The PDF stays on your device. Review the preview for personal information before sending. Check generated drafts for accuracy.
 
@@ -49,7 +51,7 @@ Local mode uses workspace.sqlite3 and media/local with synchronous processing. I
 - Test the running model using `.\venv\Scripts\python.exe -m resumes.live_check` in a second terminal. This uses a synthetic sample with a separate in-memory database.
 - Model and runtime sources are [Qwen](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) and [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13435).
 - History compares overall scores. Sign in from the same session to transfer guest reports to an account. Delete unwanted reports before leaving a guest session. Expired sessions can leave inaccessible stored files and records.
-- Edit Classic or Modern templates directly and print to PDF before leaving. Template edits are temporary.
+- Edit Classic or Modern templates directly and choose **Download resume PDF** before leaving. Template edits are temporary.
 - API writes use a CSRF token from the page and the same cookie session. Upload multipart pdf_file and optional job_description to /api/resumes/upload/. Use the returned id at /api/resumes/<id>/result/ and /api/resumes/<id>/chat/.
 
 See DEPLOYMENT.md for PostgreSQL and Celery. Older project summaries describe the original version.

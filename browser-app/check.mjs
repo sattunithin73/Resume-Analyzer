@@ -5,12 +5,16 @@ import { analyze, extract } from './dist/analysis.js';
 import { answer, polishBullet } from './dist/coach.js';
 import fixture from './dist/data.js';
 import {reportPdf, reportFilename} from './dist/report-pdf.js';
+import {resumeBlocks, resumeFilename, resumePdf} from './dist/resume-pdf.js';
 import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 const r = {...fixture, ...analyze(fixture.text,fixture.job), messages:[]};
 
 async function readReport(data){
-  const blob=reportPdf(data);
+  return readPdf(reportPdf(data));
+}
+
+async function readPdf(blob){
   assert.equal(blob.type,'application/pdf');
   const task=getDocument({data:new Uint8Array(await blob.arrayBuffer()),verbosity:0,stopAtErrors:true});
   try{
@@ -24,6 +28,42 @@ async function readReport(data){
     return pages;
   }finally{await task.destroy()}
 }
+
+const area={measureText:s=>({width:s.length*6})};
+test('Edited resume text and the selected layout are used for each new PDF',async()=>{
+  const text=data=>({nodeType:3,data});
+  const tag=(tagName,...childNodes)=>({tagName,childNodes});
+  const name=text('Anita Díaz');
+  const editor=tag('ARTICLE',tag('H1',name),tag('P',text('anita@example.org')),
+    tag('H2',text('Experience')),tag('B',text('Software Engineer')),
+    tag('P',text('Developed a dashboard (Django) for 500 users.'),tag('BR'),text('Reduced time by 30%.')),
+    tag('UL',tag('LI',text('Python & SQL'))));
+  for(const layout of ['classic','modern']){
+    if(layout==='modern')name.data='Maya Rao';
+    const blocks=resumeBlocks(editor);
+    const blob=resumePdf(blocks,layout,area);
+    const pages=await readPdf(blob);
+    assert.equal(pages.length,1);
+    for(const part of [name.data,'anita@example.org','Experience','Software Engineer','(Django)','30%','Python & SQL']){
+      assert.ok(pages[0].includes(part),part);
+    }
+    assert.doesNotMatch(pages[0],/ResumeAI|ATS estimate|Download|Your Name/);
+    assert.ok((await blob.text()).includes(layout==='classic'?'/Times-Roman':'/Helvetica'));
+    assert.equal(resumeFilename(blocks,layout),name.data.replace(' ','-')+'-Resume-'+layout+'.pdf');
+  }
+  assert.throws(()=>resumeBlocks(tag('ARTICLE',tag('BR'))),/Add some text/);
+});
+
+test('Resume export wraps long tokens and carries all lines to additional pages',async()=>{
+  const long='x'.repeat(255);
+  const blocks=[{kind:'name',text:'Example Name'},{kind:'body',text:long},
+    ...Array.from({length:95},(_,i)=>({kind:'body',text:'Work example #'+i+'.'}))];
+  const pages=await readPdf(resumePdf(blocks,'modern',area));
+  assert.ok(pages.length>=3);
+  assert.ok(pages[0].replace(/\s/g,'').includes(long));
+  assert.ok(pages.at(-1).includes('Work example #94.'));
+  assert.equal(pages.join(' ').match(/Work example/g).length,95);
+});
 
 test('PDF includes the active analysis without raw document, job or chat content',async()=>{
   const pages=await readReport({...r,name:'Maya (Sample).pdf',messages:[{content:'Private chat'}]});
