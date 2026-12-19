@@ -4,6 +4,8 @@
 
 Open the sample report or select a searchable PDF. The browser processes the PDF on your device. Reports and chat stay in the tab by default. History can save them in this browser profile, so avoid enabling that option on a shared computer.
 
+Choose **Download report PDF** on a completed report to save a PDF directly. The PDF includes the original filename, score breakdown, missing keywords, strengths and suggested edits. The full resume, job description and chat transcript are excluded. The separate template editor still uses the browser print dialog.
+
 Guided practice and report lookups run in the browser. For generative coaching, review **Preview shared context** and check **Use Cloudflare AI for this report**. The site sends your question, selected resume and job text, report details and recent messages to Cloudflare Workers AI. The PDF stays on your device. Review the preview for personal information before sending. Check generated drafts for accuracy.
 
 No AI model download is required. If the free quota runs out, the network fails or the request takes over 12 seconds, the site labels its local fallback answers **Guide**. See [Worker configuration and tests](cloud-coach/README.md).

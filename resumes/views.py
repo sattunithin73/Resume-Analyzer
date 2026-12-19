@@ -29,7 +29,14 @@ def mine(request):
 def home(request, resume_id=None):
     items = mine(request)
     item = get_object_or_404(items, pk=resume_id) if resume_id else None
-    return render(request, 'upload.html', dict(items=items, current=item,
+    report = None
+    if item and item.status == 'completed':
+        result = item.analysis_result
+        report = dict(name=item.original_filename, score=result.ats_score,
+                      summary=result.summary, scores=result.section_scores,
+                      missing=result.missing_keywords, fixes=result.suggestions,
+                      strengths=result.strengths)
+    return render(request, 'upload.html', dict(items=items, current=item, report=report,
                   configured=settings.COACH_TOKEN_FILE.exists()))
 
 

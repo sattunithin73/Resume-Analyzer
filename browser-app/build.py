@@ -30,6 +30,7 @@ for src, dest in assets.items():
     shutil.copyfile(modules/src, out/dest)
 for file in ['app.js','coach.js','analysis.js','endpoint.js']:
     shutil.copyfile(root/file, out/file)
+save('report-pdf.js', read('templates/report-pdf.js') + '\nexport {reportPdf, reportFilename, downloadReport};\n')
 base = read('templates/base.html').split('{% if user.is_authenticated %}')[0]
 base = base.replace('https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css','./bootstrap.css')
 base = base.replace('{% include "style.css" %}', read('templates/style.css') + read('browser-app/browser.css'))
@@ -44,7 +45,7 @@ start = start.replace('id="upload"', 'id="upload" method="dialog"').replace('nam
 layouts = '<section hidden id="layouts">' + upload.split('<section hidden id="layouts">')[1].split('{% endif %}')[0]
 layouts = layouts.replace('paper.className', "document.getElementById('paper').className")
 body = read('browser-app/content.html')
-save('index.html', base + start + layouts + body + '</main><script type="module" src="./app.js?v=6"></script></body></html>')
+save('index.html', base + start + layouts + body + '</main><script type="module" src="./app.js?v=7"></script></body></html>')
 skills = read('resumes/services/coach.py').split('SKILLS = """')[1].split('"""')[0].split()
 sample = read('resumes/views.py').split('def sample(request):')[1]
 fixture = {'skills':skills, 'text':sample.split('"""')[1], 'job':sample.split("job = '")[1].split("'")[0]}

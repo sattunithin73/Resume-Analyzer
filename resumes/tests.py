@@ -176,6 +176,16 @@ class WorkspaceTests(TestCase):
         self.assertEqual(len(self.client.get('/api/resumes/').json()), 2)
         self.assertContains(self.client.get(f'/results/{self.item.pk}/'), 'Local practice guide')
 
+    def test_report_download(self):
+        url = f'/results/{self.item.pk}/'
+        response = self.client.get(url)
+        self.assertContains(response, 'Download report PDF')
+        self.assertNotContains(response, 'onclick="print()"')
+        self.assertEqual(response.context['report']['score'], 83)
+        self.assertNotIn('messages', response.context['report'])
+        self.assertNotIn('extracted_text', response.context['report'])
+        self.assertEqual(Client().get(url).status_code, 404)
+
     @override_settings(USE_QUEUE=False)
     def test_invalid_upload(self):
         with TemporaryDirectory() as folder, self.settings(MEDIA_ROOT=folder):

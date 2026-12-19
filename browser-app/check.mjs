@@ -4,8 +4,46 @@ import { readFile } from 'node:fs/promises';
 import { analyze, extract } from './dist/analysis.js';
 import { answer, polishBullet } from './dist/coach.js';
 import fixture from './dist/data.js';
+import {reportPdf, reportFilename} from './dist/report-pdf.js';
+import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 const r = {...fixture, ...analyze(fixture.text,fixture.job), messages:[]};
+
+async function readReport(data){
+  const blob=reportPdf(data);
+  assert.equal(blob.type,'application/pdf');
+  const task=getDocument({data:new Uint8Array(await blob.arrayBuffer()),verbosity:0,stopAtErrors:true});
+  try{
+    const pdf=await task.promise;
+    const pages=[];
+    for(let n=1;n<=pdf.numPages;n++){
+      const page=await pdf.getPage(n);
+      const content=await page.getTextContent();
+      pages.push(content.items.map(item=>item.str).join(' '));
+    }
+    return pages;
+  }finally{await task.destroy()}
+}
+
+test('PDF includes the active analysis without raw document, job or chat content',async()=>{
+  const pages=await readReport({...r,name:'Maya (Sample).pdf',messages:[{content:'Private chat'}]});
+  assert.equal(pages.length,1);
+  for(const part of ['Maya (Sample).pdf','83','4 of 6','67%','docker, redis','Next steps','Strengths','Impact checks passed']){
+    assert.ok(pages[0].includes(part),part);
+  }
+  assert.doesNotMatch(pages[0],/maya@example|Private chat|campus library|PostgreSQL/);
+  assert.equal(reportFilename('My CV (final).PDF'),'ResumeAI-My-CV-final-analysis.pdf');
+});
+
+test('Dense report fits one page and extra advice paginates',async()=>{
+  const dense=analyze('Short CV',fixture.skills.slice().sort((a,b)=>b.length-a.length).slice(0,20).join(' '));
+  const pages=await readReport(dense);
+  assert.equal(pages.length,1);
+  assert.match(pages[0],/No section passes/);
+  const many=await readReport({...dense,fixes:Array.from({length:85},(_,i)=>'Action '+i)});
+  assert.ok(many.length>1);
+  assert.match(many.at(-1),/Action 84/);
+});
 test('Copied bullets and altered numbers get an impact-first alternative',()=>{
   const line='Built a Django dashboard for 500 users and reduced report generation time by 30%.';
   for(const draft of [line,line.replace('500','900'),line.replace('Built','Developed').replace('500','500+')]){

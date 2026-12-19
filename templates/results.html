@@ -1,5 +1,10 @@
 {% if current.status == 'completed' %}{% with r=current.analysis_result %}
-<div class="between intro"><div><a href="/">← New analysis</a><h2>{{ current.original_filename }}</h2></div><button class="outline" onclick="print()">Print / Save PDF</button></div>
+<div class="between intro"><div><a href="/">← New analysis</a><h2>{{ current.original_filename }}</h2></div><button type="button" id="downloadReport" class="primary download">Download report PDF</button></div>
+{{ report|json_script:"reportData" }}
+<script type="module">
+{% include "report-pdf.js" %}
+document.getElementById('downloadReport').onclick=()=>downloadReport(JSON.parse(document.getElementById('reportData').textContent));
+</script>
 <div class="grid report"><section class="panel">
 <div class="summary"><div class="ring" style="--n:{{ r.ats_score }}"><b>{{ r.ats_score }}</b></div><div><h2>ATS estimate</h2><small>{{ r.summary }}</small></div></div>
 {% for label,value in r.section_scores.items %}<div class="metric">{{ label }}<b>{{ value }}%</b></div><progress max="100" value="{{ value }}"></progress>{% endfor %}
