@@ -82,6 +82,8 @@ progress:first-of-type::-webkit-progress-value{background:#38bb98}
 body{font-size:16px}
 #library .panel{margin-top:18px}
 #engine{background:var(--wash);padding:14px;border-radius:12px}
+#engine details{margin-top:8px;font-size:14px}
+#engine pre{white-space:pre-wrap;max-height:160px;overflow:auto;color:inherit}
 #engine small,#ask small,#thread,#tools{margin-top:10px}
 #status{margin:8px 0;font-size:14px;color:var(--a);overflow-wrap:anywhere}
 #storageError{color:#c54a43}
@@ -134,9 +136,12 @@ body{font-size:16px}
 <div class="between intro"><div><a href="#analyze">New analysis</a><h2 id="title"></h2></div><button class="outline" onclick="print()">Print / Save PDF</button></div>
 <div class="grid report"><section class="panel" id="scores"></section>
 <aside class="panel coach"><h2>✦ &nbsp; Career coach</h2>
-<p>Use guided practice instantly or enable Qwen for AI answers on this device.</p>
-<div id="engine"><button id="enable" class="outline">Enable AI · 491 MB</button>
-<small>Downloads <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF" rel="noreferrer" target="_blank">Qwen2.5</a> from Hugging Face. Allow a few minutes on Wi-Fi. A recent desktop browser works best.</small></div>
+<p>Get instant answers about your score, skills and next steps. No model download.</p>
+<div id="engine" hidden>
+<label><input type="checkbox" id="cloud"> Use Cloudflare AI for this report</label>
+<small>For coaching, send your question and the context below to Cloudflare. Your PDF stays here. Score and skill lookups always run locally.</small>
+<details><summary>Preview shared context</summary><pre id="context"></pre></details>
+</div>
 <p role="status" id="status"></p>
 <div id="thread" aria-live="polite"></div>
 <div id="tools"><button>Explain my score</button><button>Rewrite my strongest bullet</button><button>Start a mock interview</button><button>Draft a cover letter</button><button>Build a 4-week learning plan</button></div>
@@ -145,4 +150,4 @@ body{font-size:16px}
 </aside></div></section>
 <p role="alert" id="storageError"></p>
 <noscript>This workspace needs JavaScript for in-browser analysis.</noscript>
-</main><script type="module" src="./app.js?v=3"></script></body></html>
+</main><script type="module" src="./app.js?v=5"></script></body></html>
